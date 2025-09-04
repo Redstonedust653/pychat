@@ -1,12 +1,12 @@
 import socket
 import select
 from os import system
+
 HOST = "localhost" #tmp
 PORT = 3000
 clients:list[socket.socket] = []
 addrs = []
-system('wmctrl -r :ACTIVE: -b toggle,maximized_vert,maximized_horz') # This is just to fullscreen, feel free to comment out
-system('clear') # Please don't remove this one though
+system('clear')
 def disconnect(client:socket.socket):
     try:
         idx = clients.index(conn)
@@ -16,12 +16,14 @@ def disconnect(client:socket.socket):
         conn.close()
         return addr
     except:
-        pass # There is no way i'm gonna try to fix this :3
+        pass # This normally breaks for some reason, please help
 
 def send_all(msg):
     for i,sock in enumerate(clients):
-        print(f"send to {addrs[i]}")
-        sock.sendall(msg)
+        try:
+            print(f"send to {addrs[i]}")
+            sock.sendall(msg)
+        except: pass # Ok, i tried to fix the whole address thing, make a commit if you know how to fix this without, you know, this.
 
 with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as s:
     s.bind((HOST,PORT))
@@ -43,23 +45,14 @@ with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as s:
                 if not data or data == "!exit" or data == b'':
                     addr = disconnect(conn)
                     if data == "!exit":
-                        try:
-                            send_all(bytes(f"{addr} has left the chat\n",encoding='utf-8'))
-                        except: pass # or this
-                    elif data == '!list':
-                        send_all("ACTIVE USERS (by IP):")
-                        send_all(addrs)
+                        send_all(bytes(f"{addr} has left the chat\n",encoding='utf-8'))
                     else:
-                        try:
-                            send_all(bytes(f"{addr} dropped\n",encoding='utf-8'))
-                        except: pass # or this
+                        send_all(bytes(f"{addr} dropped\n",encoding='utf-8'))
                 else:
-                    try:
-                        send_all(data)
-                    except: pass # at this rate all of these are just failsafes.
+                    send_all(bytes(data))
         for sock in errors:
             print("dc")
-            addr = disconnect(sock)
             try:
+                addr = disconnect(sock)
                 send_all(bytes(f"{addr} dropped\n",encoding='utf-8'))
             except: pass
