@@ -1,5 +1,4 @@
 # CONFIG
-## if you didn't read the post
 Change HOST and PORT on the client and server
 That's it.
 
